@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Climograma Interativo — 6º Ano</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --blue:#4A90D9;
+  --pink:#E84393;
+  --txt:#1a1a1a;
+  --txt2:#555;
+  --txt3:#888;
+  --bg:#f4f4f0;
+  --card:#fff;
+  --card2:#f0f0eb;
+  --border:rgba(0,0,0,0.12);
+  --border2:rgba(0,0,0,0.22);
+  --info-bg:#e8f0fb;
+  --info-txt:#1a4fa0;
+  --ok-bg:#dcfce7;
+  --ok-txt:#15803d;
+  --ok-border:#22c55e;
+  --err-bg:#fee2e2;
+  --err-txt:#b91c1c;
+  --err-border:#ef4444;
+  --warn-bg:#fef9c3;
+  --warn-txt:#854d0e;
+  --warn-border:#eab308;
+  --r:10px;
+  --r2:14px;
+}
+@media(prefers-color-scheme:dark){:root{
+  --txt:#f0f0f0;--txt2:#aaa;--txt3:#777;
+  --bg:#18181b;--card:#27272a;--card2:#323236;
+  --border:rgba(255,255,255,0.1);--border2:rgba(255,255,255,0.22);
+  --info-bg:#1a2f50;--info-txt:#7eb3f5;
+  --ok-bg:#14321e;--ok-txt:#4ade80;
+  --err-bg:#3b1212;--err-txt:#f87171;
+  --warn-bg:#2d2000;--warn-txt:#fbbf24;
+}}
+body{font-family:'Segoe UI',Inter,Arial,sans-serif;background:var(--bg);color:var(--txt);font-size:16px;line-height:1.6;min-height:100vh;display:flex;flex-direction:column}
+.wrap{max-width:820px;margin:0 auto;padding:1.5rem 1.25rem;flex:1}
+/* HEADER */
+.site-header{background:var(--card);border-bottom:0.5px solid var(--border);padding:1rem 1.25rem;text-align:center}
+.site-header h1{font-size:22px;font-weight:600;color:var(--txt)}
+.site-header p{font-size:14px;color:var(--txt2);margin-top:3px}
+/* NAV */
+.nav{display:flex;gap:8px;margin-bottom:1.75rem;flex-wrap:wrap;justify-content:center}
+.nav-btn{padding:10px 22px;border:1px solid var(--border2);border-radius:22px;background:transparent;cursor:pointer;font-size:15px;color:var(--txt2);transition:all .2s;font-family:inherit}
+.nav-btn.active{background:var(--info-bg);color:var(--info-txt);border-color:transparent;font-weight:600}
+.nav-btn:hover:not(.active){background:var(--card)}
+.section{display:none}.section.active{display:block}
+/* TYPOGRAPHY */
+h2{font-size:20px;font-weight:600;color:var(--txt);margin-bottom:1.1rem}
+h3{font-size:17px;font-weight:600;color:var(--txt);margin-bottom:.6rem}
+p{font-size:15px;color:var(--txt2);line-height:1.7}
+/* CARD */
+.card{background:var(--card);border:0.5px solid var(--border);border-radius:var(--r2);padding:1.5rem;margin-bottom:1.25rem}
+.card-sm{background:var(--card2);border:0.5px solid var(--border);border-radius:var(--r);padding:1.1rem;margin-bottom:1rem}
+/* LEGEND ROW */
+.legend-row{display:flex;gap:16px;flex-wrap:wrap;margin:8px 0 4px}
+.leg{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--txt2)}
+.leg-bar{width:14px;height:14px;border-radius:3px;background:var(--blue)}
+.leg-line{width:18px;height:3px;border-radius:2px;background:var(--pink)}
+/* SEASON GRID */
+.season-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:1.1rem 0}
+@media(min-width:560px){.season-grid{grid-template-columns:repeat(4,1fr)}}
+.season-box{border-radius:var(--r);padding:14px 10px;text-align:center;border:1px solid var(--border)}
+.s-icon{font-size:30px;display:block;margin-bottom:6px}
+.s-name{font-size:13px;font-weight:600}
+.s-desc{font-size:11px;color:var(--txt2);margin-top:4px;line-height:1.45}
+/* STEP LIST */
+.steps{display:flex;flex-direction:column;gap:12px;margin-top:.9rem}
+.step{display:flex;gap:12px;align-items:flex-start}
+.step-n{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0}
+.step-txt{font-size:15px;color:var(--txt2);line-height:1.6;padding-top:3px}
+/* QUIZ */
+.q-progress{display:flex;gap:6px;margin-bottom:1.25rem;flex-wrap:wrap}
+.q-dot{width:14px;height:14px;border-radius:50%;background:var(--border2);transition:.3s}
+.q-dot.cur{background:var(--blue)}.q-dot.ok{background:var(--ok-border)}.q-dot.err{background:var(--err-border)}
+.q-clims{display:grid;gap:12px;margin-bottom:1.1rem}
+.q-clims.two{grid-template-columns:1fr 1fr}
+@media(max-width:560px){.q-clims.two{grid-template-columns:1fr}}
+.q-clim-wrap{background:var(--card2);border:0.5px solid var(--border);border-radius:var(--r);overflow:hidden}
+.q-clim-title{font-size:12px;font-weight:600;text-align:center;padding:6px;color:var(--txt2);border-bottom:0.5px solid var(--border)}
+.q-text{font-size:16px;color:var(--txt);line-height:1.65;margin-bottom:1.1rem;font-weight:500}
+.q-opts{display:grid;gap:9px}
+.q-opt{padding:12px 16px;border:1px solid var(--border2);border-radius:var(--r);cursor:pointer;font-size:15px;color:var(--txt2);background:var(--card);text-align:left;transition:.2s;font-family:inherit;line-height:1.5}
+.q-opt:hover{background:var(--card2);color:var(--txt)}
+.q-opt.ok{background:var(--ok-bg);border-color:var(--ok-border);color:var(--ok-txt)}
+.q-opt.err{background:var(--err-bg);border-color:var(--err-border);color:var(--err-txt)}
+.q-opt.dis{cursor:default;pointer-events:none}
+.feedback{padding:12px 16px;border-radius:var(--r);font-size:14px;line-height:1.6;margin-top:.9rem;display:none}
+.feedback.show{display:block}
+.feedback.ok{background:var(--ok-bg);color:var(--ok-txt);border:0.5px solid var(--ok-border)}
+.feedback.err{background:var(--err-bg);color:var(--err-txt);border:0.5px solid var(--err-border)}
+.q-nav{display:flex;justify-content:space-between;align-items:center;margin-top:1.1rem}
+.btn{padding:10px 20px;border:1px solid var(--border2);border-radius:var(--r);background:transparent;cursor:pointer;font-size:15px;color:var(--txt2);transition:.2s;font-family:inherit}
+.btn:hover{background:var(--card2);color:var(--txt)}
+.btn:disabled{opacity:.38;cursor:default}
+.btn-p{background:var(--info-bg);border-color:transparent;color:var(--info-txt);font-weight:600}
+.btn-p:hover{opacity:.88}
+.q-ctr{font-size:14px;color:var(--txt3)}
+.score-box{text-align:center;padding:3rem 1rem;background:var(--card);border-radius:var(--r2);border:0.5px solid var(--border);display:none}
+.score-n{font-size:56px;font-weight:700;color:var(--txt)}
+.score-s{font-size:15px;color:var(--txt2);margin-top:.5rem}
+/* BUILD */
+.build-tabs{display:flex;gap:8px;margin-bottom:1.1rem;flex-wrap:wrap}
+.b-tab{padding:8px 16px;border:1px solid var(--border2);border-radius:18px;background:transparent;cursor:pointer;font-size:14px;color:var(--txt2);font-family:inherit;transition:.2s}
+.b-tab.active{background:var(--ok-bg);color:var(--ok-txt);border-color:transparent;font-weight:600}
+.b-tab:hover:not(.active){background:var(--card)}
+.hint-box{font-size:14px;color:var(--txt2);background:var(--card2);padding:12px 14px;border-radius:var(--r);margin-bottom:1rem;line-height:1.7;border-left:4px solid var(--blue)}
+.step-indicator{display:flex;gap:0;margin-bottom:1.1rem;border-radius:var(--r);overflow:hidden;border:1px solid var(--border2)}
+.step-ind{flex:1;padding:8px 4px;text-align:center;font-size:13px;font-weight:600;cursor:pointer;transition:.2s;color:var(--txt3);border-right:1px solid var(--border)}
+.step-ind:last-child{border-right:none}
+.step-ind.active{background:var(--info-bg);color:var(--info-txt)}
+.step-ind.done{background:var(--ok-bg);color:var(--ok-txt)}
+.build-step{display:none}.build-step.active{display:block}
+.step-title{font-size:16px;font-weight:600;color:var(--txt);margin-bottom:.5rem}
+.step-desc{font-size:14px;color:var(--txt2);line-height:1.7;margin-bottom:1rem}
+.ctrl-wrap{background:var(--card2);border-radius:var(--r);padding:12px;margin-bottom:.75rem}
+.ctrl-label{font-size:13px;font-weight:600;color:var(--txt2);margin-bottom:.5rem}
+.ctrl-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+@media(min-width:560px){.ctrl-grid{grid-template-columns:repeat(12,1fr)}}
+.cc{display:flex;flex-direction:column;align-items:center;gap:2px}
+.cc-m{font-size:10px;color:var(--txt3);text-align:center;margin-top:1px}
+.cb{width:28px;height:26px;border:1px solid var(--border2);border-radius:5px;background:transparent;cursor:pointer;font-size:14px;font-weight:700;color:var(--txt2);display:flex;align-items:center;justify-content:center;font-family:inherit;transition:.15s;line-height:1}
+.cb:hover{background:var(--card2)}
+.cb-sm{width:28px;height:20px;border:1px solid var(--border);border-radius:4px;background:var(--card2);cursor:pointer;font-size:11px;font-weight:600;color:var(--txt3);display:flex;align-items:center;justify-content:center;font-family:inherit;transition:.15s;line-height:1}
+.cb-sm:hover{background:var(--border2);color:var(--txt)}
+.cv{font-size:11px;font-weight:700;min-width:30px;text-align:center}
+.cv.bl{color:var(--blue)}.cv.pk{color:var(--pink)}
+.res-fb{padding:14px;border-radius:var(--r);font-size:14px;margin-top:.75rem;display:none;line-height:1.6}
+.res-fb.show{display:block}
+.res-fb.ok{background:var(--ok-bg);color:var(--ok-txt);border:0.5px solid var(--ok-border)}
+.res-fb.partial{background:var(--warn-bg);color:var(--warn-txt);border:0.5px solid var(--warn-border)}
+.next-step-row{display:flex;justify-content:flex-end;margin-top:.75rem}
+/* FOOTER */
+footer{background:var(--card);border-top:0.5px solid var(--border);padding:1.1rem 1.25rem;text-align:center;margin-top:auto}
+footer p{font-size:14px;color:var(--txt2)}
+footer a{color:var(--info-txt);text-decoration:none;font-weight:600}
+footer a:hover{text-decoration:underline}
+/* SVG helpers */
+.svg-wrap{background:var(--card2);border-radius:var(--r);overflow:hidden}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div style="display:flex;align-items:center;justify-content:center;gap:12px">
+    <h1>Climograma Interativo</h1>
+  </div>
+  <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-top:4px">
+    <p style="margin:0">Geografia — 6º Ano &nbsp;|&nbsp; 2º Bimestre</p>
+    <button id="aud-btn" onclick="toggleAudio()" title="Pausar / Retomar música"
+      style="background:var(--info-bg);border:1px solid var(--border);cursor:pointer;
+             width:30px;height:30px;border-radius:50%;display:flex;align-items:center;
+             justify-content:center;font-size:14px;color:var(--info-txt);flex-shrink:0;
+             transition:.2s">⏸</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="nav">
+    <button class="nav-btn active" onclick="show('tutorial')">📖 Tutorial</button>
+    <button class="nav-btn" onclick="show('quiz')">🧠 Quiz</button>
+    <button class="nav-btn" onclick="show('build')">✏️ Monte o climograma</button>
+  </div>
+
+  <!-- ========== TUTORIAL ========== -->
+  <div id="tutorial" class="section active">
+    <h2>O que é um climograma?</h2>
+
+    <div class="card">
+      <p style="margin-bottom:1rem">Um <strong style="color:var(--txt)">climograma</strong> é um gráfico que mostra, ao mesmo tempo, a <strong style="color:var(--pink)">temperatura média mensal</strong> e a <strong style="color:var(--blue)">precipitação média mensal</strong> de um lugar ao longo de um ano inteiro.</p>
+      <div class="legend-row">
+        <div class="leg"><div class="leg-bar"></div> Barras azuis = Precipitação (mm) — eixo direito</div>
+        <div class="leg"><div class="leg-line"></div> Linha rosa = Temperatura (°C) — eixo esquerdo</div>
+      </div>
+      <div id="tut-svg-sp" class="svg-wrap" style="margin-top:.75rem"></div>
+    </div>
+
+    <h3>Tipos de clima</h3>
+    <p style="margin-bottom:.75rem">Cada tipo de clima deixa uma "assinatura" diferente no climograma. Veja os principais:</p>
+
+    <div class="season-grid">
+      <div class="season-box" style="background:#fff7ed;border-color:#fdba74">
+        <span class="s-icon">☀️</span>
+        <svg viewBox="0 0 90 48" width="90" height="48" style="display:block;margin:0 auto 5px">
+          <rect x="5" y="22" width="11" height="26" rx="2" fill="#FB923C" opacity=".85"/>
+          <rect x="19" y="18" width="11" height="30" rx="2" fill="#FB923C" opacity=".85"/>
+          <rect x="33" y="15" width="11" height="33" rx="2" fill="#FB923C" opacity=".85"/>
+          <rect x="47" y="20" width="11" height="28" rx="2" fill="#FB923C" opacity=".85"/>
+          <rect x="61" y="11" width="11" height="37" rx="2" fill="#FB923C" opacity=".85"/>
+          <rect x="75" y="8" width="11" height="40" rx="2" fill="#FB923C" opacity=".85"/>
+          <polyline points="10,30 24,26 38,22 52,18 66,13 80,10" fill="none" stroke="#dc2626" stroke-width="2"/>
+        </svg>
+        <div class="s-name" style="color:#9a3412">Tropical</div>
+        <div class="s-desc">Chuvas concentradas no verão, estação seca no inverno. Temperaturas altas o ano todo.</div>
+      </div>
+      <div class="season-box" style="background:#eff6ff;border-color:#93c5fd">
+        <span class="s-icon">🌧️</span>
+        <svg viewBox="0 0 90 48" width="90" height="48" style="display:block;margin:0 auto 5px">
+          <rect x="5" y="22" width="11" height="26" rx="2" fill="#60A5FA" opacity=".85"/>
+          <rect x="19" y="24" width="11" height="24" rx="2" fill="#60A5FA" opacity=".85"/>
+          <rect x="33" y="22" width="11" height="26" rx="2" fill="#60A5FA" opacity=".85"/>
+          <rect x="47" y="24" width="11" height="24" rx="2" fill="#60A5FA" opacity=".85"/>
+          <rect x="61" y="20" width="11" height="28" rx="2" fill="#60A5FA" opacity=".85"/>
+          <rect x="75" y="22" width="11" height="26" rx="2" fill="#60A5FA" opacity=".85"/>
+          <polyline points="10,24 24,30 38,36 52,40 66,34 80,26" fill="none" stroke="#1d4ed8" stroke-width="2"/>
+        </svg>
+        <div class="s-name" style="color:#1e3a8a">Temperado</div>
+        <div class="s-desc">4 estações bem definidas. Chuvas distribuídas, temperaturas baixas no inverno.</div>
+      </div>
+      <div class="season-box" style="background:#fdf4ff;border-color:#e879f9">
+        <span class="s-icon">🌳</span>
+        <svg viewBox="0 0 90 48" width="90" height="48" style="display:block;margin:0 auto 5px">
+          <rect x="5" y="8" width="11" height="40" rx="2" fill="#A855F7" opacity=".85"/>
+          <rect x="19" y="10" width="11" height="38" rx="2" fill="#A855F7" opacity=".85"/>
+          <rect x="33" y="6" width="11" height="42" rx="2" fill="#A855F7" opacity=".85"/>
+          <rect x="47" y="8" width="11" height="40" rx="2" fill="#A855F7" opacity=".85"/>
+          <rect x="61" y="10" width="11" height="38" rx="2" fill="#A855F7" opacity=".85"/>
+          <rect x="75" y="7" width="11" height="41" rx="2" fill="#A855F7" opacity=".85"/>
+          <polyline points="10,28 24,28 38,28 52,28 66,28 80,28" fill="none" stroke="#7e22ce" stroke-width="2"/>
+        </svg>
+        <div class="s-name" style="color:#581c87">Equatorial</div>
+        <div class="s-desc">Chuvas abundantes o ano todo. Temperatura quase constante, sem estação seca.</div>
+      </div>
+      <div class="season-box" style="background:#f0fdf4;border-color:#86efac">
+        <span class="s-icon">🏜️</span>
+        <svg viewBox="0 0 90 48" width="90" height="48" style="display:block;margin:0 auto 5px">
+          <rect x="5" y="44" width="11" height="4" rx="1" fill="#86EFAC"/>
+          <rect x="19" y="42" width="11" height="6" rx="1" fill="#86EFAC"/>
+          <rect x="33" y="44" width="11" height="4" rx="1" fill="#86EFAC"/>
+          <rect x="47" y="43" width="11" height="5" rx="1" fill="#86EFAC"/>
+          <rect x="61" y="44" width="11" height="4" rx="1" fill="#86EFAC"/>
+          <rect x="75" y="44" width="11" height="4" rx="1" fill="#86EFAC"/>
+          <polyline points="10,14 24,12 38,10 52,12 66,14 80,14" fill="none" stroke="#dc2626" stroke-width="2"/>
+        </svg>
+        <div class="s-name" style="color:#14532d">Semiárido</div>
+        <div class="s-desc">Chuvas muito escassas e irregulares. Temperaturas altas, forte evaporação.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom:.75rem">Como ler um climograma — passo a passo</h3>
+      <div class="steps">
+        <div class="step">
+          <div class="step-n" style="background:var(--info-bg);color:var(--info-txt)">1</div>
+          <div class="step-txt">Identifique os <strong style="color:var(--blue)">eixos</strong>: o eixo esquerdo mostra a temperatura em °C (linha rosa) e o eixo direito mostra a precipitação em mm (barras azuis). No eixo horizontal estão os 12 meses do ano.</div>
+        </div>
+        <div class="step">
+          <div class="step-n" style="background:#fce7f3;color:#be185d">2</div>
+          <div class="step-txt">Observe a <strong style="color:var(--pink)">linha de temperatura</strong>: quando ela sobe, o mês é mais quente; quando desce, é mais frio. Procure o ponto mais alto (mês mais quente) e o mais baixo (mês mais frio).</div>
+        </div>
+        <div class="step">
+          <div class="step-n" style="background:var(--ok-bg);color:var(--ok-txt)">3</div>
+          <div class="step-txt">Analise as <strong style="color:var(--blue)">barras de precipitação</strong>: barras altas indicam meses chuvosos, barras baixas indicam meses secos. Compare os meses para descobrir a estação chuvosa e a estação seca.</div>
+        </div>
+        <div class="step">
+          <div class="step-n" style="background:#fef9c3;color:#854d0e">4</div>
+          <div class="step-txt">Relacione temperatura e precipitação para identificar o <strong style="color:var(--txt)">tipo de clima</strong>: se o período mais quente é também o mais chuvoso, é característico do clima tropical. Se as chuvas são bem distribuídas e o inverno é frio, pode ser temperado.</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="text-align:center;margin-top:1.5rem;margin-bottom:.5rem">
+      <button class="btn btn-p" style="font-size:16px;padding:13px 32px" onclick="show('quiz')">Ir para o Quiz →</button>
+    </div>
+  </div>
+
+  <!-- ========== QUIZ ========== -->
+  <div id="quiz" class="section">
+    <h2>Interprete o climograma</h2>
+    <div class="q-progress" id="qprog"></div>
+    <div id="qcontent"></div>
+    <div class="score-box" id="scorebox">
+      <div class="score-n" id="scoren"></div>
+      <div class="score-s" id="scores"></div>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:1.75rem">
+        <button class="btn" onclick="restartQ()">Tentar novamente</button>
+        <button class="btn btn-p" onclick="show('build')">Monte o climograma →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== BUILD ========== -->
+  <div id="build" class="section">
+    <h2>Monte o climograma</h2>
+    <p style="margin-bottom:1rem">Leia o texto de apoio com atenção. Depois, siga os passos para construir o climograma da cidade, ajustando as <strong style="color:var(--blue)">barras de precipitação</strong> e a <strong style="color:var(--pink)">linha de temperatura</strong>.</p>
+    <div class="build-tabs" id="btabs"></div>
+    <div id="bcontent"></div>
+  </div>
+</div>
+
+<footer>
+  <p>Prof. Me. Christopher De Andrade Cardoso &nbsp;|&nbsp; <a href="https://inspira.prof/" target="_blank">inspira.prof</a></p>
+</footer>
+
+<script>
+const MO=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const MF=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+
+/* ─── navigation ─── */
+function show(id){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const map={tutorial:'Tutorial',quiz:'Quiz',build:'Monte'};
+  document.querySelectorAll('.nav-btn').forEach(b=>{if(b.textContent.includes(map[id]))b.classList.add('active');});
+}
+
+/* ─── SVG climogram builder ─── */
+function makeSVG(precip,temp,opts={}){
+  const {W=520,H=220,showLabels=true,showValues=true,title=''}=opts;
+  const maxP=Math.max(...precip,100)*1.1;
+  const minT=Math.min(...temp)-2,maxT=Math.max(...temp)+3;
+  const PL=44,PR=44,PT=18,PB=28;
+  const cW=W-PL-PR,cH=H-PT-PB;
+  const bW=cW/12*0.62;
+  let out=`<svg viewBox="0 0 ${W} ${H}" width="100%" xmlns="http://www.w3.org/2000/svg" style="display:block">`;
+  if(title) out+=`<text x="${W/2}" y="13" font-size="12" font-weight="600" fill="var(--txt2)" text-anchor="middle">${title}</text>`;
+  // grid + y-axis labels
+  const pStep=40;const nSteps=Math.ceil(maxP/pStep);
+  for(let i=0;i<=nSteps;i++){
+    const val=i*pStep; const y=PT+cH-(val/maxP)*cH;
+    out+=`<line x1="${PL}" y1="${y.toFixed(1)}" x2="${PL+cW}" y2="${y.toFixed(1)}" stroke="var(--border)" stroke-width="0.5" stroke-dasharray="4,3"/>`;
+    if(showLabels) out+=`<text x="${PL-5}" y="${y.toFixed(1)}" font-size="10" fill="#4A90D9" text-anchor="end" dominant-baseline="middle">${val}</text>`;
+  }
+  const tSteps=5;
+  for(let i=0;i<=tSteps;i++){
+    const t=minT+i*((maxT-minT)/tSteps);
+    const y=PT+cH-(((t-minT)/(maxT-minT))*cH);
+    if(showLabels) out+=`<text x="${PL+cW+5}" y="${y.toFixed(1)}" font-size="10" fill="#E84393" dominant-baseline="middle">${Math.round(t)}</text>`;
+  }
+  // axes
+  out+=`<line x1="${PL}" y1="${PT}" x2="${PL}" y2="${PT+cH}" stroke="var(--border2)" stroke-width="0.8"/>`;
+  out+=`<line x1="${PL+cW}" y1="${PT}" x2="${PL+cW}" y2="${PT+cH}" stroke="var(--border2)" stroke-width="0.8"/>`;
+  out+=`<line x1="${PL}" y1="${PT+cH}" x2="${PL+cW}" y2="${PT+cH}" stroke="var(--border2)" stroke-width="0.8"/>`;
+  // axis titles
+  if(showLabels){
+    out+=`<text x="10" y="${PT+cH/2}" font-size="10" fill="#E84393" font-weight="600" text-anchor="middle" transform="rotate(-90,10,${PT+cH/2})">°C</text>`;
+    out+=`<text x="${W-10}" y="${PT+cH/2}" font-size="10" fill="#4A90D9" font-weight="600" text-anchor="middle" transform="rotate(90,${W-10},${PT+cH/2})">mm</text>`;
+  }
+  // bars
+  precip.forEach((p,i)=>{
+    const x=PL+i*(cW/12)+(cW/12-bW)/2;
+    const barH=Math.max(2,(p/maxP)*cH);
+    const y=PT+cH-barH;
+    out+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bW.toFixed(1)}" height="${barH.toFixed(1)}" rx="2" fill="#4A90D9" opacity=".82"/>`;
+    if(showValues&&p>0) out+=`<text x="${(x+bW/2).toFixed(1)}" y="${(y-3).toFixed(1)}" font-size="8.5" fill="#4A90D9" text-anchor="middle">${p}</text>`;
+  });
+  // temp line + dots + values
+  const pts=temp.map((t,i)=>{
+    const x=PL+i*(cW/12)+cW/24;
+    const y=PT+cH-(((t-minT)/(maxT-minT))*cH);
+    return `${x.toFixed(1)},${Math.max(PT,Math.min(PT+cH,y)).toFixed(1)}`;
+  });
+  out+=`<polyline points="${pts.join(' ')}" fill="none" stroke="#E84393" stroke-width="2.2" stroke-linejoin="round"/>`;
+  temp.forEach((t,i)=>{
+    const x=PL+i*(cW/12)+cW/24;
+    const y=PT+cH-(((t-minT)/(maxT-minT))*cH);
+    const cy=Math.max(PT,Math.min(PT+cH,y));
+    out+=`<circle cx="${x.toFixed(1)}" cy="${cy.toFixed(1)}" r="3.5" fill="#E84393"/>`;
+    if(showValues) out+=`<text x="${x.toFixed(1)}" y="${(cy-7).toFixed(1)}" font-size="8.5" fill="#E84393" text-anchor="middle">${t}</text>`;
+  });
+  // month labels
+  if(showLabels) MO.forEach((m,i)=>{
+    const x=PL+i*(cW/12)+cW/24;
+    out+=`<text x="${x.toFixed(1)}" y="${PT+cH+18}" font-size="10" fill="var(--txt3)" text-anchor="middle">${m}</text>`;
+  });
+  out+='</svg>';
+  return out;
+}
+
+/* ─── tutorial SVG ─── */
+const SP_P=[228,167,150,69,64,46,56,40,92,117,152,175];
+const SP_T=[22.3,22.5,21.6,20.2,17.5,16.7,16.2,17.2,18.6,19.8,20.1,21.6];
+document.getElementById('tut-svg-sp').innerHTML=makeSVG(SP_P,SP_T,{title:'Climograma de São Paulo – SP'});
+
+/* ─── quiz data ─── */
+const QRAW=[
+{
+  cities:['São Paulo – SP'],
+  precips:[SP_P],temps:[SP_T],
+  q:'Qual é o mês mais quente e o mês com maior precipitação no climograma de São Paulo?',
+  opts:['Fevereiro é o mais quente (22,5°C); Janeiro tem maior precipitação (228 mm)','Julho é o mais quente; Dezembro tem maior precipitação','Janeiro é o mais quente; Junho tem maior precipitação','Dezembro é o mais quente; Outubro tem maior precipitação'],
+  ci:0,
+  fb:'Fevereiro apresenta a maior temperatura (22,5°C) e Janeiro tem a maior precipitação (228 mm). Esse padrão — verão quente e chuvoso — é característico do clima tropical de altitude de São Paulo.'
+},{
+  cities:['São Paulo – SP'],
+  precips:[SP_P],temps:[SP_T],
+  q:'Qual afirmação sobre o climograma de São Paulo é correta?',
+  opts:['Chuvas bem distribuídas o ano todo, sem estação seca definida','Estação chuvosa no verão (dez–mar) e período seco no inverno (jun–ago)','Precipitação maior no inverno do que no verão','Ausência de chuvas em pelo menos 3 meses consecutivos do ano'],
+  ci:1,
+  fb:'O gráfico mostra clara concentração de chuvas no verão e redução no inverno. Agosto é o mês mais seco (40 mm). Esse comportamento é característico do clima tropical.'
+},{
+  cities:['Manaus – AM'],
+  precips:[[290,300,310,280,170,90,60,40,70,120,200,270]],
+  temps:[[27,27,27,27,28,28,28,29,29,28,28,27]],
+  q:'O climograma acima é de uma cidade da Amazônia. Qual tipo de clima ele representa?',
+  opts:['Clima temperado, com inverno frio e quatro estações bem marcadas','Clima semiárido, com baixíssima precipitação e grandes variações de temperatura','Clima equatorial, com chuvas abundantes e temperatura elevada e constante o ano todo','Clima subtropical, com geadas no inverno e verão seco'],
+  ci:2,
+  fb:'Temperaturas constantes (27–29°C) e alta precipitação em todos os meses são marcas do clima equatorial, predominante na bacia amazônica.'
+},{
+  cities:['Manaus – AM'],
+  precips:[[290,300,310,280,170,90,60,40,70,120,200,270]],
+  temps:[[27,27,27,27,28,28,28,29,29,28,28,27]],
+  q:'Qual é a amplitude térmica anual (diferença entre o mês mais quente e o mais frio) neste climograma?',
+  opts:['Aproximadamente 15°C — grande variação de temperatura','Aproximadamente 8°C — variação moderada','Não há variação: a linha é completamente horizontal','Aproximadamente 2°C — pequena variação, típica de climas equatoriais'],
+  ci:3,
+  fb:'A temperatura varia entre 27°C e 29°C, resultando em apenas 2°C de amplitude. Essa pequena variação é típica dos climas equatoriais, próximos à linha do Equador.'
+},{
+  cities:['Curitiba – PR'],
+  precips:[[150,130,120,80,90,100,80,70,120,140,130,160]],
+  temps:[[21,21,19,16,12,10,10,12,15,18,19,21]],
+  q:'O climograma de Curitiba indica que a cidade possui:',
+  opts:['Clima semiárido, com longos períodos de seca e temperaturas muito altas','Clima equatorial, sem variação de temperatura e chuvas abundantes o ano todo','Clima tropical, com estação seca acentuada no inverno e sem nenhuma precipitação nesse período','Clima subtropical, com quatro estações bem definidas e chuvas distribuídas ao longo do ano'],
+  ci:3,
+  fb:'A queda de temperatura no inverno (10°C em junho–julho) e a presença de chuvas em todos os meses — sem estação seca marcada — são características do clima subtropical, típico do sul do Brasil.'
+},{
+  cities:['São Paulo – SP','Curitiba – PR'],
+  precips:[SP_P,[150,130,120,80,90,100,80,70,120,140,130,160]],
+  temps:[SP_T,[21,21,19,16,12,10,10,12,15,18,19,21]],
+  q:'Comparando os dois climogramas, qual diferença é mais evidente entre São Paulo e Curitiba?',
+  opts:['São Paulo tem chuvas bem distribuídas; Curitiba tem estação seca no inverno','São Paulo e Curitiba têm o mesmo padrão de temperatura e precipitação','São Paulo tem temperatura bem mais baixa no inverno do que Curitiba','Curitiba apresenta temperatura mínima menor no inverno e precipitação mais distribuída que São Paulo'],
+  ci:3,
+  fb:'Curitiba chega a 10°C em julho, enquanto São Paulo fica em ~16°C. Curitiba também tem chuvas mais uniformes ao longo do ano, sem a queda acentuada de precipitação que São Paulo apresenta no inverno.'
+},{
+  cities:['Fortaleza – CE'],
+  precips:[[156,184,257,300,250,160,70,30,10,8,12,70]],
+  temps:[[27,27,27,27,27,27,27,27,28,29,29,28]],
+  q:'No climograma de Fortaleza, em qual período ocorre a maior concentração de chuvas?',
+  opts:['Entre outubro e dezembro','Entre junho e setembro','Entre fevereiro e maio','As chuvas são distribuídas igualmente em todos os meses'],
+  ci:2,
+  fb:'Em Fortaleza, a estação chuvosa vai de fevereiro a maio, com pico em abril (300 mm). O período de julho a outubro é muito seco (menos de 30 mm/mês), influenciado pela posição da Zona de Convergência Intertropical (ZCIT).'
+},{
+  cities:['Manaus – AM','Fortaleza – CE'],
+  precips:[[290,300,310,280,170,90,60,40,70,120,200,270],[156,184,257,300,250,160,70,30,10,8,12,70]],
+  temps:[[27,27,27,27,28,28,28,29,29,28,28,27],[27,27,27,27,27,27,27,27,28,29,29,28]],
+  q:'Comparando Manaus e Fortaleza, qual conclusão pode ser extraída dos dois climogramas?',
+  opts:['As duas cidades têm o mesmo padrão de chuvas ao longo do ano','Manaus tem chuvas bem distribuídas o ano todo; Fortaleza tem uma estação seca prolongada','Fortaleza tem mais chuvas que Manaus em todos os meses do ano','As temperaturas de Manaus são bem mais altas que as de Fortaleza em todos os meses'],
+  ci:1,
+  fb:'Manaus (clima equatorial) tem chuvas em todos os meses, com mínimos acima de 40 mm. Fortaleza (clima tropical semiárido) tem uma longa estação seca de julho a novembro. As temperaturas de ambas são elevadas e parecidas, em torno de 27–29°C.'
+}
+];
+
+// Shuffle options but keep track of correct answer
+function shuffleOpts(qraw){
+  return qraw.map(q=>{
+    const indices=[0,1,2,3];
+    // Fisher-Yates
+    for(let i=indices.length-1;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1));
+      [indices[i],indices[j]]=[indices[j],indices[i]];
+    }
+    const newOpts=indices.map(i=>q.opts[i]);
+    const newCI=indices.indexOf(q.ci);
+    return {...q,opts:newOpts,ci:newCI};
+  });
+}
+
+let QUIZ=shuffleOpts(QRAW);
+let QS={cur:0,ans:Array(QUIZ.length).fill(null)};
+
+function renderQ(){
+  const prog=document.getElementById('qprog');
+  prog.innerHTML=QUIZ.map((q,i)=>{
+    let c='q-dot';
+    if(QS.ans[i]!==null) c+=QS.ans[i]===q.ci?' ok':' err';
+    else if(i===QS.cur) c+=' cur';
+    return `<div class="${c}"></div>`;
+  }).join('');
+
+  if(QS.cur>=QUIZ.length){
+    document.getElementById('qcontent').style.display='none';
+    const sc=QS.ans.filter((a,i)=>a===QUIZ[i].ci).length;
+    const sb=document.getElementById('scorebox');sb.style.display='block';
+    document.getElementById('scoren').textContent=`${sc}/${QUIZ.length}`;
+    const pct=Math.round(sc/QUIZ.length*100);
+    const msgs=['Continue praticando! Releia o tutorial com atenção e tente novamente.','Bom progresso! Você está quase dominando os climogramas!','Muito bem! Você sabe interpretar climogramas!','Perfeito! Desempenho de excelência!'];
+    document.getElementById('scores').textContent=pct<50?msgs[0]:pct<75?msgs[1]:pct<100?msgs[2]:msgs[3];
+    // ===== FARME =====
+    if(window.enviarScoreFarme) window.enviarScoreFarme(sc * 100, {corrects: sc, totals: QUIZ.length});
+    // ===== FIM FARME =====
+    return;
+  }
+  document.getElementById('scorebox').style.display='none';
+  document.getElementById('qcontent').style.display='block';
+  const q=QUIZ[QS.cur];
+  const prev=QS.ans[QS.cur];
+  const done=prev!==null;
+  const twoCity=q.cities.length===2;
+
+  let climsHTML=`<div class="q-clims ${twoCity?'two':''}">`;
+  q.cities.forEach((city,i)=>{
+    climsHTML+=`<div class="q-clim-wrap"><div class="q-clim-title">${city}</div>${makeSVG(q.precips[i],q.temps[i],{W:twoCity?320:520,H:twoCity?180:220,showValues:!twoCity})}</div>`;
+  });
+  climsHTML+='</div>';
+
+  document.getElementById('qcontent').innerHTML=`
+    <div class="card">
+      ${climsHTML}
+      <div class="q-text">Questão ${QS.cur+1}: ${q.q}</div>
+      <div class="q-opts">${q.opts.map((o,i)=>{
+        let c='q-opt';
+        if(done){c+=' dis';if(i===q.ci)c+=' ok';else if(i===prev)c+=' err';}
+        return `<button class="${c}" onclick="ansQ(${i})">${String.fromCharCode(65+i)}) ${o}</button>`;
+      }).join('')}</div>
+      <div class="feedback ${done?(prev===q.ci?'ok':'err'):''} ${done?'show':''}">${done?(prev===q.ci?'✓ Correto! ':'✗ Incorreto. ')+q.fb:''}</div>
+    </div>
+    <div class="q-nav">
+      <button class="btn" onclick="prevQ()" ${QS.cur===0?'disabled':''}>← Anterior</button>
+      <span class="q-ctr">${QS.cur+1} de ${QUIZ.length}</span>
+      <button class="btn btn-p" onclick="nextQ()" ${!done?'disabled':''}>${QS.cur===QUIZ.length-1?'Ver resultado':'Próxima →'}</button>
+    </div>`;
+}
+function ansQ(i){if(QS.ans[QS.cur]!==null)return;QS.ans[QS.cur]=i;renderQ();}
+function nextQ(){QS.cur++;renderQ();}
+function prevQ(){if(QS.cur>0){QS.cur--;renderQ();}}
+function restartQ(){QUIZ=shuffleOpts(QRAW);QS={cur:0,ans:Array(QUIZ.length).fill(null)};
+  // ===== FARME =====
+  if(window.enviarScoreFarme) window.enviarScoreFarme(0, {corrects: 0, totals: QUIZ.length});
+  // ===== FIM FARME =====
+  renderQ();}
+
+/* ─── BUILD data — texto já traz os valores exatos mês a mês ─── */
+const BUILD=[
+{
+  city:'São Paulo – SP',
+  climate:'Clima Tropical de Altitude',
+  intro:'Leia com atenção a tabela abaixo e monte o climograma de São Paulo. Todos os valores já estão dados — você só precisa ajustar as barras e os pontos corretamente.',
+  tableP:[
+    {m:'Janeiro',  v:228, desc:'228 mm — mês mais chuvoso do ano'},
+    {m:'Fevereiro',v:167, desc:'167 mm'},
+    {m:'Março',    v:150, desc:'150 mm'},
+    {m:'Abril',    v:69,  desc:'69 mm — precipitação já cai bastante'},
+    {m:'Maio',     v:64,  desc:'64 mm'},
+    {m:'Junho',    v:46,  desc:'46 mm — início do período seco'},
+    {m:'Julho',    v:56,  desc:'56 mm'},
+    {m:'Agosto',   v:40,  desc:'40 mm — mês mais seco do ano'},
+    {m:'Setembro', v:92,  desc:'92 mm — chuvas voltam a crescer'},
+    {m:'Outubro',  v:117, desc:'117 mm'},
+    {m:'Novembro', v:152, desc:'152 mm'},
+    {m:'Dezembro', v:175, desc:'175 mm — período chuvoso se intensifica'}
+  ],
+  tableT:[
+    {m:'Janeiro',  v:22, desc:'22°C'},
+    {m:'Fevereiro',v:23, desc:'23°C — mês mais quente'},
+    {m:'Março',    v:22, desc:'22°C'},
+    {m:'Abril',    v:20, desc:'20°C'},
+    {m:'Maio',     v:18, desc:'18°C'},
+    {m:'Junho',    v:17, desc:'17°C'},
+    {m:'Julho',    v:16, desc:'16°C — mês mais frio'},
+    {m:'Agosto',   v:17, desc:'17°C'},
+    {m:'Setembro', v:19, desc:'19°C'},
+    {m:'Outubro',  v:20, desc:'20°C'},
+    {m:'Novembro', v:20, desc:'20°C'},
+    {m:'Dezembro', v:22, desc:'22°C'}
+  ],
+  precip:[228,167,150,69,64,46,56,40,92,117,152,175],
+  temp:[22,23,22,20,18,17,16,17,19,20,20,22]
+},{
+  city:'Manaus – AM',
+  climate:'Clima Equatorial',
+  intro:'Leia com atenção a tabela abaixo e monte o climograma de Manaus. Todos os valores já estão dados — você só precisa ajustar as barras e os pontos corretamente.',
+  tableP:[
+    {m:'Janeiro',  v:280, desc:'280 mm — período chuvoso'},
+    {m:'Fevereiro',v:300, desc:'300 mm'},
+    {m:'Março',    v:320, desc:'320 mm — mês mais chuvoso'},
+    {m:'Abril',    v:280, desc:'280 mm'},
+    {m:'Maio',     v:160, desc:'160 mm — chuvas diminuem'},
+    {m:'Junho',    v:80,  desc:'80 mm'},
+    {m:'Julho',    v:60,  desc:'60 mm — "verão amazônico"'},
+    {m:'Agosto',   v:40,  desc:'40 mm — mês mais seco'},
+    {m:'Setembro', v:80,  desc:'80 mm — chuvas voltam'},
+    {m:'Outubro',  v:120, desc:'120 mm'},
+    {m:'Novembro', v:200, desc:'200 mm'},
+    {m:'Dezembro', v:260, desc:'260 mm — período chuvoso retorna'}
+  ],
+  tableT:[
+    {m:'Janeiro',  v:27, desc:'27°C'},
+    {m:'Fevereiro',v:27, desc:'27°C'},
+    {m:'Março',    v:27, desc:'27°C'},
+    {m:'Abril',    v:27, desc:'27°C'},
+    {m:'Maio',     v:28, desc:'28°C'},
+    {m:'Junho',    v:28, desc:'28°C'},
+    {m:'Julho',    v:28, desc:'28°C'},
+    {m:'Agosto',   v:29, desc:'29°C — mês mais quente'},
+    {m:'Setembro', v:29, desc:'29°C'},
+    {m:'Outubro',  v:28, desc:'28°C'},
+    {m:'Novembro', v:28, desc:'28°C'},
+    {m:'Dezembro', v:27, desc:'27°C'}
+  ],
+  precip:[280,300,320,280,160,80,60,40,80,120,200,260],
+  temp:[27,27,27,27,28,28,28,29,29,28,28,27]
+},{
+  city:'Curitiba – PR',
+  climate:'Clima Subtropical',
+  intro:'Leia com atenção a tabela abaixo e monte o climograma de Curitiba. Todos os valores já estão dados — você só precisa ajustar as barras e os pontos corretamente.',
+  tableP:[
+    {m:'Janeiro',  v:160, desc:'160 mm'},
+    {m:'Fevereiro',v:140, desc:'140 mm'},
+    {m:'Março',    v:120, desc:'120 mm'},
+    {m:'Abril',    v:80,  desc:'80 mm'},
+    {m:'Maio',     v:100, desc:'100 mm — chuvas bem distribuídas'},
+    {m:'Junho',    v:100, desc:'100 mm'},
+    {m:'Julho',    v:80,  desc:'80 mm'},
+    {m:'Agosto',   v:80,  desc:'80 mm'},
+    {m:'Setembro', v:120, desc:'120 mm — chuvas crescem'},
+    {m:'Outubro',  v:140, desc:'140 mm'},
+    {m:'Novembro', v:120, desc:'120 mm'},
+    {m:'Dezembro', v:160, desc:'160 mm — mês mais chuvoso'}
+  ],
+  tableT:[
+    {m:'Janeiro',  v:21, desc:'21°C — verão'},
+    {m:'Fevereiro',v:21, desc:'21°C'},
+    {m:'Março',    v:19, desc:'19°C'},
+    {m:'Abril',    v:16, desc:'16°C'},
+    {m:'Maio',     v:13, desc:'13°C'},
+    {m:'Junho',    v:10, desc:'10°C — inverno frio'},
+    {m:'Julho',    v:10, desc:'10°C — mês mais frio'},
+    {m:'Agosto',   v:12, desc:'12°C'},
+    {m:'Setembro', v:15, desc:'15°C — temperatura sobe'},
+    {m:'Outubro',  v:18, desc:'18°C'},
+    {m:'Novembro', v:19, desc:'19°C'},
+    {m:'Dezembro', v:21, desc:'21°C'}
+  ],
+  precip:[160,140,120,80,100,100,80,80,120,140,120,160],
+  temp:[21,21,19,16,13,10,10,12,15,18,19,21]
+},{
+  city:'Fortaleza – CE',
+  climate:'Clima Tropical Semiárido',
+  intro:'Leia com atenção a tabela abaixo e monte o climograma de Fortaleza. Todos os valores já estão dados — você só precisa ajustar as barras e os pontos corretamente.',
+  tableP:[
+    {m:'Janeiro',  v:160, desc:'160 mm — chuvas chegam'},
+    {m:'Fevereiro',v:200, desc:'200 mm — estação chuvosa'},
+    {m:'Março',    v:280, desc:'280 mm'},
+    {m:'Abril',    v:320, desc:'320 mm — mês mais chuvoso'},
+    {m:'Maio',     v:240, desc:'240 mm'},
+    {m:'Junho',    v:160, desc:'160 mm — chuvas diminuem'},
+    {m:'Julho',    v:80,  desc:'80 mm'},
+    {m:'Agosto',   v:40,  desc:'40 mm — muito seco'},
+    {m:'Setembro', v:0,   desc:'0 mm — sem chuva'},
+    {m:'Outubro',  v:0,   desc:'0 mm — mês mais seco'},
+    {m:'Novembro', v:0,   desc:'0 mm — ainda sem chuva'},
+    {m:'Dezembro', v:80,  desc:'80 mm — chuvas começam a voltar'}
+  ],
+  tableT:[
+    {m:'Janeiro',  v:27, desc:'27°C'},
+    {m:'Fevereiro',v:27, desc:'27°C'},
+    {m:'Março',    v:27, desc:'27°C'},
+    {m:'Abril',    v:27, desc:'27°C'},
+    {m:'Maio',     v:27, desc:'27°C'},
+    {m:'Junho',    v:27, desc:'27°C'},
+    {m:'Julho',    v:27, desc:'27°C'},
+    {m:'Agosto',   v:27, desc:'27°C'},
+    {m:'Setembro', v:28, desc:'28°C — temperatura sobe'},
+    {m:'Outubro',  v:29, desc:'29°C — mês mais quente'},
+    {m:'Novembro', v:29, desc:'29°C'},
+    {m:'Dezembro', v:28, desc:'28°C'}
+  ],
+  precip:[160,200,280,320,240,160,80,40,0,0,0,80],
+  temp:[27,27,27,27,27,27,27,27,28,29,29,28]
+},{
+  city:'Sua Cidade',
+  climate:'Atividade Coletiva',
+  custom:true,
+  cityName:'',
+  cityClimate:'',
+  intro:'Pesquisem na internet (em sites como CLIMATE-DATA.ORG) ou usem dados meteorológicos da região para preencher a tabela. Depois, montem o climograma da sua cidade juntos com a turma!',
+  tableP:[
+    {m:'Janeiro',  v:0, desc:''},
+    {m:'Fevereiro',v:0, desc:''},
+    {m:'Março',    v:0, desc:''},
+    {m:'Abril',    v:0, desc:''},
+    {m:'Maio',     v:0, desc:''},
+    {m:'Junho',    v:0, desc:''},
+    {m:'Julho',    v:0, desc:''},
+    {m:'Agosto',   v:0, desc:''},
+    {m:'Setembro', v:0, desc:''},
+    {m:'Outubro',  v:0, desc:''},
+    {m:'Novembro', v:0, desc:''},
+    {m:'Dezembro', v:0, desc:''}
+  ],
+  tableT:[
+    {m:'Janeiro',  v:20, desc:''},
+    {m:'Fevereiro',v:20, desc:''},
+    {m:'Março',    v:20, desc:''},
+    {m:'Abril',    v:20, desc:''},
+    {m:'Maio',     v:20, desc:''},
+    {m:'Junho',    v:20, desc:''},
+    {m:'Julho',    v:20, desc:''},
+    {m:'Agosto',   v:20, desc:''},
+    {m:'Setembro', v:20, desc:''},
+    {m:'Outubro',  v:20, desc:''},
+    {m:'Novembro', v:20, desc:''},
+    {m:'Dezembro', v:20, desc:''}
+  ],
+  precip:[0,0,0,0,0,0,0,0,0,0,0,0],
+  temp:[20,20,20,20,20,20,20,20,20,20,20,20]
+}
+];
+
+let bState=BUILD.map(d=>({
+  precip:Array(12).fill(0),
+  temp:Array(12).fill(Math.round((Math.min(...d.temp)+Math.max(...d.temp))/2)),
+  step:0,
+  result:null
+}));
+let bActive=0;
+
+function initBuild(){
+  document.getElementById('btabs').innerHTML=BUILD.map((d,i)=>
+    `<button class="b-tab ${i===0?'active':''}" onclick="switchB(${i})">${d.city.split('–')[0].trim()}</button>`
+  ).join('');
+  renderB();
+}
+function switchB(i){
+  bActive=i;
+  document.querySelectorAll('.b-tab').forEach((b,j)=>b.classList.toggle('active',j===i));
+  renderB();
+}
+
+function renderB(){
+  const d=BUILD[bActive],s=bState[bActive];
+  const maxP=Math.max(...d.precip,40)*1.15;
+  const minT=Math.min(...d.temp)-3,maxT=Math.max(...d.temp)+3;
+  const W=520,H=240,PL=44,PR=44,PT=20,PB=28;
+  const cW=W-PL-PR,cH=H-PT-PB;
+  const bW=cW/12*0.62;
+
+  // SVG
+  let svg=`<svg viewBox="0 0 ${W} ${H}" width="100%" xmlns="http://www.w3.org/2000/svg" style="display:block">`;
+  const pStep=40;const nP=Math.ceil(maxP/pStep);
+  for(let i=0;i<=nP;i++){
+    const val=i*pStep;const y=PT+cH-(val/maxP)*cH;
+    svg+=`<line x1="${PL}" y1="${y.toFixed(1)}" x2="${PL+cW}" y2="${y.toFixed(1)}" stroke="var(--border)" stroke-width="0.5" stroke-dasharray="4,3"/>`;
+    svg+=`<text x="${PL-5}" y="${y.toFixed(1)}" font-size="10" fill="#4A90D9" text-anchor="end" dominant-baseline="middle">${val}</text>`;
+  }
+  for(let i=0;i<=5;i++){
+    const t=minT+i*((maxT-minT)/5);const y=PT+cH-(((t-minT)/(maxT-minT))*cH);
+    svg+=`<text x="${PL+cW+5}" y="${y.toFixed(1)}" font-size="10" fill="#E84393" dominant-baseline="middle">${Math.round(t)}</text>`;
+  }
+  svg+=`<line x1="${PL}" y1="${PT}" x2="${PL}" y2="${PT+cH}" stroke="var(--border2)" stroke-width="0.8"/>`;
+  svg+=`<line x1="${PL+cW}" y1="${PT}" x2="${PL+cW}" y2="${PT+cH}" stroke="var(--border2)" stroke-width="0.8"/>`;
+  svg+=`<line x1="${PL}" y1="${PT+cH}" x2="${PL+cW}" y2="${PT+cH}" stroke="var(--border2)" stroke-width="0.8"/>`;
+  svg+=`<text x="11" y="${PT+cH/2}" font-size="10" fill="#E84393" font-weight="600" text-anchor="middle" transform="rotate(-90,11,${PT+cH/2})">°C</text>`;
+  svg+=`<text x="${W-11}" y="${PT+cH/2}" font-size="10" fill="#4A90D9" font-weight="600" text-anchor="middle" transform="rotate(90,${W-11},${PT+cH/2})">mm</text>`;
+
+  // bars
+  s.precip.forEach((p,i)=>{
+    const x=PL+i*(cW/12)+(cW/12-bW)/2;
+    const barH=Math.max(p>0?2:0,(p/maxP)*cH);
+    const y=PT+cH-barH;
+    if(p>0){
+      svg+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bW.toFixed(1)}" height="${barH.toFixed(1)}" rx="2" fill="#4A90D9" opacity=".82"/>`;
+      svg+=`<text x="${(x+bW/2).toFixed(1)}" y="${(y-3).toFixed(1)}" font-size="9" fill="#4A90D9" text-anchor="middle">${p}</text>`;
+    }
+  });
+
+  // temp line (always shown from step 0 if any temp adjusted away from init)
+  const initT=Math.round((Math.min(...d.temp)+Math.max(...d.temp))/2);
+  const tempActive=s.step>=1||s.temp.some(t=>t!==initT);
+  if(tempActive){
+    const pts=s.temp.map((t,i)=>{
+      const x=PL+i*(cW/12)+cW/24;
+      const y=PT+cH-(((t-minT)/(maxT-minT))*cH);
+      return `${x.toFixed(1)},${Math.max(PT,Math.min(PT+cH,y)).toFixed(1)}`;
+    });
+    svg+=`<polyline points="${pts.join(' ')}" fill="none" stroke="#E84393" stroke-width="2.2" stroke-linejoin="round"/>`;
+    s.temp.forEach((t,i)=>{
+      const x=PL+i*(cW/12)+cW/24;
+      const y=PT+cH-(((t-minT)/(maxT-minT))*cH);
+      const cy=Math.max(PT,Math.min(PT+cH,y));
+      svg+=`<circle cx="${x.toFixed(1)}" cy="${cy.toFixed(1)}" r="3.5" fill="#E84393"/>`;
+      svg+=`<text x="${x.toFixed(1)}" y="${(cy-7).toFixed(1)}" font-size="9" fill="#E84393" text-anchor="middle">${t}</text>`;
+    });
+  }
+  MO.forEach((m,i)=>{
+    const x=PL+i*(cW/12)+cW/24;
+    svg+=`<text x="${x.toFixed(1)}" y="${PT+cH+18}" font-size="10" fill="var(--txt3)" text-anchor="middle">${m}</text>`;
+  });
+  svg+='</svg>';
+
+  // step indicator
+  const stepNames=['1. Leia os dados','2. Monte as barras','3. Monte a linha','4. Verificar'];
+  const stepsInd=stepNames.map((name,i)=>{
+    let c='step-ind';
+    if(i===s.step) c+=' active';
+    else if(i<s.step) c+=' done';
+    return `<div class="${c}" onclick="goStep(${i})">${name}</div>`;
+  }).join('');
+
+  // --- STEP 0: table with all values (or editable for custom city) ---
+  const tableRows=d.tableP.map((row,i)=>{
+    if(d.custom){
+      return `
+    <tr>
+      <td style="padding:6px 10px;font-weight:600;color:var(--txt);font-size:14px;white-space:nowrap">${row.m}</td>
+      <td style="padding:6px 10px;text-align:center">
+        <input type="number" min="0" max="600" value="${row.v}" onchange="updateCustomP(${i},this.value)"
+          style="width:80px;padding:4px 8px;border:1px solid var(--blue);border-radius:6px;background:var(--info-bg);color:var(--blue);font-weight:700;font-size:14px;text-align:center;font-family:inherit"/>
+        <span style="color:var(--blue);font-weight:600;font-size:13px;margin-left:3px">mm</span>
+      </td>
+      <td style="padding:6px 10px"></td>
+      <td style="padding:6px 10px;text-align:center">
+        <input type="number" min="-20" max="50" value="${d.tableT[i].v}" onchange="updateCustomT(${i},this.value)"
+          style="width:60px;padding:4px 8px;border:1px solid var(--pink);border-radius:6px;background:#fce7f3;color:var(--pink);font-weight:700;font-size:14px;text-align:center;font-family:inherit"/>
+        <span style="color:var(--pink);font-weight:600;font-size:13px;margin-left:3px">°C</span>
+      </td>
+    </tr>`;
+    }
+    return `
+    <tr>
+      <td style="padding:6px 10px;font-weight:600;color:var(--txt);font-size:14px;white-space:nowrap">${row.m}</td>
+      <td style="padding:6px 10px;text-align:center">
+        <span style="display:inline-block;background:var(--info-bg);color:var(--blue);font-weight:700;font-size:15px;padding:3px 12px;border-radius:6px">${row.v} mm</span>
+      </td>
+      <td style="padding:6px 10px;font-size:13px;color:var(--txt2)">${row.desc}</td>
+      <td style="padding:6px 10px;text-align:center">
+        <span style="display:inline-block;background:#fce7f3;color:var(--pink);font-weight:700;font-size:15px;padding:3px 12px;border-radius:6px">${d.tableT[i].v}°C</span>
+      </td>
+    </tr>`;
+  }).join('');
+
+  const step0=d.custom?`<div class="build-step ${s.step===0?'active':''}">
+    <div class="step-title">Passo 1 — Identifiquem a cidade e preencham os dados</div>
+    <div class="step-desc">Esta atividade é colaborativa! O(a) professor(a) e a turma vão escolher uma cidade e pesquisar juntos os dados climáticos. Preencham os campos abaixo:</div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:1rem 0">
+      <div>
+        <label style="display:block;font-size:13px;font-weight:700;color:var(--txt2);margin-bottom:5px">🏙️ Nome da cidade:</label>
+        <input type="text" placeholder="Ex: São Bernardo do Campo – SP" value="${d.cityName||''}" onchange="updateCustomName(this.value)"
+          style="width:100%;padding:10px 14px;border:2px solid var(--blue);border-radius:var(--r);background:var(--card);color:var(--txt);font-weight:700;font-size:15px;font-family:inherit"/>
+      </div>
+      <div>
+        <label style="display:block;font-size:13px;font-weight:700;color:var(--txt2);margin-bottom:5px">🌤️ Tipo de clima:</label>
+        <input type="text" placeholder="Ex: Clima Tropical de Altitude" value="${d.cityClimate||''}" onchange="updateCustomClimate(this.value)"
+          style="width:100%;padding:10px 14px;border:2px solid var(--pink);border-radius:var(--r);background:var(--card);color:var(--txt);font-weight:600;font-size:15px;font-family:inherit"/>
+      </div>
+    </div>
+
+    <div class="step-desc" style="margin-top:1.25rem">Agora preencham a tabela com os dados de precipitação (mm) e temperatura (°C) de cada mês. Pesquisem em sites como <a href="https://pt.climate-data.org/" target="_blank" style="color:var(--info-txt);font-weight:600">climate-data.org</a> ou nos dados do INMET.</div>
+
+    <div style="overflow-x:auto;margin:1rem 0">
+      <table style="width:100%;border-collapse:collapse;border:0.5px solid var(--border);border-radius:var(--r);overflow:hidden;background:var(--card)">
+        <thead>
+          <tr style="background:var(--card2)">
+            <th style="padding:8px 10px;text-align:left;font-size:13px;color:var(--txt2);font-weight:600">Mês</th>
+            <th style="padding:8px 10px;text-align:center;font-size:13px;color:var(--blue);font-weight:700">Precipitação</th>
+            <th style="padding:8px 10px"></th>
+            <th style="padding:8px 10px;text-align:center;font-size:13px;color:var(--pink);font-weight:700">Temperatura</th>
+          </tr>
+        </thead>
+        <tbody>${tableRows}</tbody>
+      </table>
+    </div>
+
+    <div class="card-sm" style="border-left:4px solid #4A90D9;background:var(--info-bg)">
+      <strong style="color:var(--info-txt);font-size:14px">💡 Dica para o(a) professor(a):</strong>
+      <span style="font-size:14px;color:var(--info-txt)"> Conduza a pesquisa em sala, projetando o site escolhido. Os alunos digitam os valores diretamente nos campos acima. Depois, nos próximos passos, eles montam o climograma com os valores digitados.</span>
+    </div>
+
+    <div class="next-step-row">
+      <button class="btn btn-p" onclick="goStep(1)">Dados preenchidos! Montar as barras →</button>
+    </div>
+  </div>`:`<div class="build-step ${s.step===0?'active':''}">
+    <div class="step-title">Passo 1 — Leia os dados do climograma</div>
+    <div class="step-desc">Leia com atenção a tabela abaixo. Ela traz a <strong style="color:var(--blue)">precipitação (mm)</strong> e a <strong style="color:var(--pink)">temperatura (°C)</strong> de cada mês de <strong>${d.city}</strong>. Você vai usar esses valores para montar o climograma nos próximos passos.</div>
+    <div style="overflow-x:auto;margin:1rem 0">
+      <table style="width:100%;border-collapse:collapse;border:0.5px solid var(--border);border-radius:var(--r);overflow:hidden;background:var(--card)">
+        <thead>
+          <tr style="background:var(--card2)">
+            <th style="padding:8px 10px;text-align:left;font-size:13px;color:var(--txt2);font-weight:600">Mês</th>
+            <th style="padding:8px 10px;text-align:center;font-size:13px;color:var(--blue);font-weight:700">Precipitação</th>
+            <th style="padding:8px 10px;text-align:left;font-size:13px;color:var(--txt2);font-weight:600">Observação</th>
+            <th style="padding:8px 10px;text-align:center;font-size:13px;color:var(--pink);font-weight:700">Temperatura</th>
+          </tr>
+        </thead>
+        <tbody>${tableRows}</tbody>
+      </table>
+    </div>
+    <div class="card-sm" style="border-left:4px solid #4A90D9;background:var(--info-bg)">
+      <strong style="color:var(--info-txt);font-size:14px">Dica:</strong>
+      <span style="font-size:14px;color:var(--info-txt)"> No próximo passo, você vai usar os valores de precipitação para montar as barras azuis. No passo seguinte, os valores de temperatura para a linha rosa.</span>
+    </div>
+    <div class="next-step-row">
+      <button class="btn btn-p" onclick="goStep(1)">Entendi! Montar as barras →</button>
+    </div>
+  </div>`;
+
+  // --- STEP 1: precip bars ---
+  const precipCtrl=d.tableP.map((row,i)=>`<div class="cc">
+    <button class="cb" onclick="adjP(${i},10)" title="+10mm">+10</button>
+    <button class="cb-sm" onclick="adjP(${i},1)" title="+1mm">+1</button>
+    <div class="cv bl">${s.precip[i]}</div>
+    <button class="cb-sm" onclick="adjP(${i},-1)" title="-1mm">−1</button>
+    <button class="cb" onclick="adjP(${i},-10)" title="-10mm">−10</button>
+    <div class="cc-m">${MO[i]}</div>
+  </div>`).join('');
+
+  // mini reference strip for precip
+  const precipRef=d.tableP.map(row=>`<div style="flex:1;text-align:center;font-size:10px;color:var(--blue);font-weight:700;min-width:0">${row.v}</div>`).join('');
+
+  const step1=`<div class="build-step ${s.step===1?'active':''}">
+    <div class="step-title">Passo 2 — Monte as barras de precipitação</div>
+    <div class="step-desc">Use os botões para ajustar a precipitação de cada mês. <strong style="color:var(--blue)">+10 / −10</strong> para ajuste rápido e <strong style="color:var(--blue)">+1 / −1</strong> para ajuste fino. Consulte os valores de referência abaixo ou volte ao Passo 1.</div>
+    <div style="background:var(--card2);border-radius:var(--r);padding:10px 12px;margin-bottom:.75rem;border-left:4px solid var(--blue)">
+      <div style="font-size:12px;font-weight:700;color:var(--blue);margin-bottom:5px">Valores de referência (mm):</div>
+      <div style="display:flex;">${precipRef}</div>
+      <div style="display:flex;">${MO.map(m=>`<div style="flex:1;text-align:center;font-size:10px;color:var(--txt3);min-width:0">${m}</div>`).join('')}</div>
+    </div>
+    <div class="ctrl-wrap">
+      <div class="ctrl-label" style="color:var(--blue)">Precipitação (mm) — clique + ou −</div>
+      <div class="ctrl-grid">${precipCtrl}</div>
+    </div>
+    <div class="next-step-row">
+      <button class="btn" onclick="goStep(0)" style="margin-right:8px">← Ver tabela</button>
+      <button class="btn btn-p" onclick="goStep(2)">Próximo: temperatura →</button>
+    </div>
+  </div>`;
+
+  // --- STEP 2: temp ---
+  const tempCtrl=d.tableT.map((row,i)=>`<div class="cc">
+    <button class="cb" onclick="adjT(${i},5)" title="+5°C">+5</button>
+    <button class="cb-sm" onclick="adjT(${i},1)" title="+1°C">+1</button>
+    <div class="cv pk">${s.temp[i]}</div>
+    <button class="cb-sm" onclick="adjT(${i},-1)" title="-1°C">−1</button>
+    <button class="cb" onclick="adjT(${i},-5)" title="-5°C">−5</button>
+    <div class="cc-m">${MO[i]}</div>
+  </div>`).join('');
+
+  const tempRef=d.tableT.map(row=>`<div style="flex:1;text-align:center;font-size:10px;color:var(--pink);font-weight:700;min-width:0">${row.v}°</div>`).join('');
+
+  const step2=`<div class="build-step ${s.step===2?'active':''}">
+    <div class="step-title">Passo 3 — Monte a linha de temperatura</div>
+    <div class="step-desc">Ajuste a temperatura de cada mês. <strong style="color:var(--pink)">+5 / −5</strong> para ajuste rápido e <strong style="color:var(--pink)">+1 / −1</strong> para ajuste fino. A linha rosa se move no gráfico em tempo real. Consulte os valores de referência abaixo ou volte ao Passo 1.</div>
+    <div style="background:#fce7f3;border-radius:var(--r);padding:10px 12px;margin-bottom:.75rem;border-left:4px solid var(--pink)">
+      <div style="font-size:12px;font-weight:700;color:var(--pink);margin-bottom:5px">Valores de referência (°C):</div>
+      <div style="display:flex;">${tempRef}</div>
+      <div style="display:flex;">${MO.map(m=>`<div style="flex:1;text-align:center;font-size:10px;color:var(--txt3);min-width:0">${m}</div>`).join('')}</div>
+    </div>
+    <div class="ctrl-wrap">
+      <div class="ctrl-label" style="color:var(--pink)">Temperatura (°C) — clique + ou −</div>
+      <div class="ctrl-grid">${tempCtrl}</div>
+    </div>
+    <div class="next-step-row">
+      <button class="btn" onclick="goStep(1)" style="margin-right:8px">← Voltar</button>
+      <button class="btn btn-p" onclick="goStep(3)">Pronto! Verificar →</button>
+    </div>
+  </div>`;
+
+  // --- STEP 3: verify ---
+  let resHTML='';
+  if(s.result){
+    if(d.custom){
+      resHTML=`<div class="res-fb ok show">
+        <strong>🎉 Climograma de ${d.cityName||'sua cidade'} construído!</strong><br>
+        <span style="font-size:14px">Parabéns, turma! Vocês construíram juntos o climograma da sua cidade. Agora vale a reflexão coletiva:</span>
+        <ul style="margin:.5rem 0 0 1.25rem;font-size:14px;line-height:1.7">
+          <li>Qual foi o mês mais chuvoso? E o mais seco?</li>
+          <li>Qual o mês mais quente? E o mais frio?</li>
+          <li>O clima de <strong>${d.cityName||'nossa cidade'}</strong> tem uma estação chuvosa bem definida?</li>
+          <li>Esse clima se parece com qual das outras cidades estudadas (São Paulo, Manaus, Curitiba ou Fortaleza)?</li>
+        </ul>
+      </div>`;
+    } else {
+      const pct=Math.round((s.result.pOk+s.result.tOk)/24*100);
+      const isOk=pct>=80;
+      resHTML=`<div class="res-fb ${isOk?'ok':'partial'} show">
+        <strong>${isOk?'✓ Parabéns! Climograma correto!':'! Quase lá — alguns valores precisam de ajuste.'}</strong><br>
+        <span style="font-size:14px">
+          Precipitação: <strong>${s.result.pOk}/12</strong> meses corretos &nbsp;|&nbsp;
+          Temperatura: <strong>${s.result.tOk}/12</strong> pontos corretos &nbsp;(${pct}% de acerto)
+        </span>
+        ${!isOk?'<br><span style="font-size:13px">Volte ao Passo 2 ou Passo 3, releia a tabela de valores e corrija os meses que erraram.</span>':''}
+      </div>`;
+    }
+  }
+
+  const step3=d.custom?`<div class="build-step ${s.step===3?'active':''}">
+    <div class="step-title">Passo 4 — Analisem o climograma de ${d.cityName||'sua cidade'}</div>
+    <div class="step-desc">O climograma da sua cidade está pronto! Clique em <strong>Concluir construção</strong> para abrir as perguntas de análise e discussão em sala.</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin:.75rem 0">
+      <button class="btn" onclick="goStep(0)">← Ver tabela</button>
+      <button class="btn" onclick="goStep(1)">← Barras</button>
+      <button class="btn" onclick="goStep(2)">← Temperatura</button>
+      <button class="btn btn-p" onclick="verifyB()">Concluir construção</button>
+    </div>
+    ${resHTML}
+  </div>`:`<div class="build-step ${s.step===3?'active':''}">
+    <div class="step-title">Passo 4 — Verifique se acertou</div>
+    <div class="step-desc">Seu climograma está acima. Compare com os valores da tabela do Passo 1 e clique em <strong>Verificar resposta</strong> para confirmar quantos meses estão corretos.</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin:.75rem 0">
+      <button class="btn" onclick="goStep(0)">← Ver tabela</button>
+      <button class="btn" onclick="goStep(1)">← Barras</button>
+      <button class="btn" onclick="goStep(2)">← Temperatura</button>
+      <button class="btn btn-p" onclick="verifyB()">Verificar resposta</button>
+    </div>
+    ${resHTML}
+  </div>`;
+
+  document.getElementById('bcontent').innerHTML=`
+    <div class="card">
+      <div style="font-size:17px;font-weight:700;text-align:center;color:var(--txt)">${d.custom ? (d.cityName || '✏️ Defina o nome da cidade no Passo 1') : d.city}</div>
+      <div style="font-size:13px;color:var(--txt3);text-align:center;margin-bottom:1rem">${d.custom ? (d.cityClimate || 'Defina o tipo de clima no Passo 1') : d.climate}</div>
+      <div class="legend-row" style="margin-bottom:.6rem">
+        <div class="leg"><div class="leg-bar"></div> Precipitação (mm) — eixo direito</div>
+        <div class="leg"><div class="leg-line"></div> Temperatura (°C) — eixo esquerdo</div>
+      </div>
+      <div class="svg-wrap">${svg}</div>
+    </div>
+    <div class="card">
+      <div class="step-indicator">${stepsInd}</div>
+      ${step0}${step1}${step2}${step3}
+    </div>`;
+}
+
+function goStep(i){bState[bActive].step=i;renderB();}
+function adjP(i,delta){
+  const s=bState[bActive],d=BUILD[bActive];
+  const mx=Math.ceil(Math.max(...d.precip,40)*1.2);
+  s.precip[i]=Math.max(0,Math.min(mx,s.precip[i]+delta));
+  s.result=null;renderB();
+}
+function adjT(i,delta){
+  const s=bState[bActive],d=BUILD[bActive];
+  const mn=Math.floor(Math.min(...d.temp))-4,mx=Math.ceil(Math.max(...d.temp))+4;
+  s.temp[i]=Math.max(mn,Math.min(mx,s.temp[i]+delta));
+  s.result=null;renderB();
+}
+function verifyB(){
+  const s=bState[bActive],d=BUILD[bActive];
+  if(d.custom){
+    // Custom city: just mark as completed, no scoring
+    s.result={pOk:12,tOk:12,custom:true};
+    renderB();
+    return;
+  }
+  let pOk=0,tOk=0;
+  d.precip.forEach((p,i)=>{if(Math.abs(s.precip[i]-p)<=40)pOk++;});
+  d.temp.forEach((t,i)=>{if(Math.abs(s.temp[i]-t)<=1)tOk++;});
+  s.result={pOk,tOk};renderB();
+}
+
+/* ─── Custom city updates (Sua Cidade) ─── */
+function updateCustomName(val){
+  const d=BUILD[bActive];
+  if(d.custom){d.cityName=val;renderB();}
+}
+function updateCustomClimate(val){
+  const d=BUILD[bActive];
+  if(d.custom){d.cityClimate=val;renderB();}
+}
+function updateCustomP(i,val){
+  const d=BUILD[bActive],s=bState[bActive];
+  if(d.custom){
+    const v=Math.max(0,Math.min(600,parseInt(val)||0));
+    d.tableP[i].v=v;
+    d.precip[i]=v;
+    s.result=null;
+    // Keep input focus by not re-rendering until blur
+  }
+}
+function updateCustomT(i,val){
+  const d=BUILD[bActive],s=bState[bActive];
+  if(d.custom){
+    const v=Math.max(-20,Math.min(50,parseInt(val)||0));
+    d.tableT[i].v=v;
+    d.temp[i]=v;
+    s.result=null;
+  }
+}
+
+renderQ();
+initBuild();
+</script>
+
+<!-- ===== AUDIO PLAYER ===== -->
+<audio id="aud-player" preload="auto"></audio>
+
+<script>
+const TRACKS=['mus1.mp3','mus2.mp3','mus3.mp3','mus4.mp3','mus5.mp3'];
+let audIdx=0, audPlaying=false;
+const audEl  = document.getElementById('aud-player');
+const audBtn = document.getElementById('aud-btn');
+
+function loadTrack(i, autoplay){
+  audIdx = ((i % TRACKS.length) + TRACKS.length) % TRACKS.length;
+  audEl.src = TRACKS[audIdx];
+  audEl.load();
+  if(autoplay){ audEl.play().catch(()=>{}); audPlaying=true; audBtn.textContent='⏸'; }
+}
+
+function toggleAudio(){
+  if(!audEl.src || audEl.src === window.location.href){ loadTrack(0, true); return; }
+  if(audPlaying){ audEl.pause(); audPlaying=false; audBtn.textContent='▶'; }
+  else { audEl.play().catch(()=>{}); audPlaying=true; audBtn.textContent='⏸'; }
+}
+
+audEl.addEventListener('ended', function(){ loadTrack(audIdx + 1, true); });
+
+// Autoplay assim que o usuário interagir com a página pela primeira vez
+document.addEventListener('click', function startAudio(){
+  if(!audPlaying){
+    loadTrack(0, true);
+  }
+  document.removeEventListener('click', startAudio);
+}, {once: true});
+
+/* ===== KIT FARME AURA — Integração com iframe ===== */
+(function(){
+  const dentroDoFarme = window.parent && window.parent !== window;
+
+  // Chame esta função sempre que o score do aluno mudar
+  window.enviarScoreFarme = function(pontos, extra){
+    extra = extra || {};
+    const payload = {
+      tipo: 'FARME_ATIVIDADE_SCORE',
+      pontos: Math.max(0, Math.round(pontos || 0)),
+      corrects: extra.corrects || null,
+      totals: extra.totals || null,
+      atividade: document.title || 'Atividade',
+      timestamp: Date.now()
+    };
+    if(dentroDoFarme){
+      window.parent.postMessage(payload, '*');
+    }
+  };
+
+  // Avisa o FARME que o jogo carregou
+  if(dentroDoFarme){
+    window.parent.postMessage({ tipo: 'FARME_ATIVIDADE_PRONTA', atividade: document.title }, '*');
+  }
+})();
+/* ===== FIM DO KIT FARME ===== */
+</script>
+</body>
+</html>
